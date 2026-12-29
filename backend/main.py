@@ -111,6 +111,7 @@ CHROMIUM_ARGS = [
     "--disable-blink-features=AutomationControlled",  # hide the WebDriver flag
     "--no-sandbox",                                   # required inside containers
     "--disable-dev-shm-usage",
+    "--hide-crash-restore-bubble",                    # no scary "restore pages?" popup
     "--window-size=1440,900",
 ]
 VIEWPORT = {"width": 1440, "height": 900}

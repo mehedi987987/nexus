@@ -6,13 +6,15 @@ if not exist .venv (
     pause
     exit /b 1
 )
+if exist "backend\main.py" if exist "..\backend\main.py" (rem ok)
 call .venv\Scripts\activate.bat
 echo ============================================================
-echo   A browser window will open in a few seconds.
+echo   Your OWN normal browser will open now - NOT a bot.
 echo   Inside that browser:
-echo     1. Google tab   - sign in with your Gmail
-echo     2. Suno tab     - sign in to suno.com
-echo   After signing in on both, come back HERE and press ENTER.
+echo     1. Google tab FIRST - sign in with your Gmail
+echo     2. Suno tab THEN    - 'Continue with Google', pick account
+echo   After signing in: CLOSE the browser window completely,
+echo   then come back HERE and press ENTER.
 echo   This login is needed only ONCE, it is saved forever.
 echo ============================================================
 python backend\login_setup.py
