@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Playwright persistent login session — never commit cookies
+backend/browser_session/
+
+# Generated audio artifacts
+backend/outputs/
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/

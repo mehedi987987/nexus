@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nexus AI Studio — Gemini · TTS · Suno</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #020617; }
+  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 8px; border: 2px solid #020617; }
+  ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+  .typing-dot { animation: typingBounce 1.2s infinite ease-in-out; }
+  .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+  .fade-in { animation: fadeIn .25s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  textarea { resize: vertical; }
+</style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased">
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- ============================ SIDEBAR ============================ -->
+  <aside class="w-64 shrink-0 hidden md:flex flex-col border-r border-slate-800 bg-slate-900/50 backdrop-blur">
+    <!-- Brand -->
+    <div class="flex items-center gap-3 px-5 py-5 border-b border-slate-800/70">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400 grid place-items-center shadow-lg shadow-indigo-500/25">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-white font-bold leading-tight tracking-tight">Nexus AI Studio</h1>
+        <p class="text-[11px] text-slate-500 leading-tight">Local automation · No API keys</p>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 px-3 py-4 space-y-1">
+      <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-600">Workspaces</p>
+
+      <button data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+        <svg class="w-4.5 h-4.5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>Gemini LLM Chat</span>
+      </button>
+
+      <button data-tab="tts" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13" />
+        </svg>
+        <span>AI Studio Voice (TTS)</span>
+      </button>
+
+      <button data-tab="music" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+        </svg>
+        <span>Suno Music + Downloader</span>
+      </button>
+    </nav>
+
+    <!-- Live backend status -->
+    <div class="px-4 pb-4">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-2">
+        <div class="flex items-center gap-2.5">
+          <span id="healthDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 animate-pulse"></span>
+          <span id="healthLabel" class="text-sm font-medium text-slate-400">Checking backend…</span>
+        </div>
+        <p id="healthSession" class="text-[11px] text-slate-500 leading-snug">GET /api/health</p>
+        <div class="flex items-center justify-between pt-1 border-t border-slate-800/70">
+          <span class="text-[10px] text-slate-600">Nexus AI Studio</span>
+          <span class="text-[10px] font-mono text-slate-600">v1.0</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================ MAIN ============================ -->
+  <main class="flex-1 flex flex-col min-w-0">
+
+    <!-- Header -->
+    <header class="shrink-0 flex items-center justify-between gap-4 border-b border-slate-800 bg-slate-950/80 backdrop-blur px-6 py-4">
+      <div class="flex items-center gap-3 md:hidden">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400 grid place-items-center">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <span class="font-bold text-white">Nexus AI Studio</span>
+      </div>
+      <div class="hidden md:block">
+        <h2 id="viewTitle" class="text-lg font-bold text-white tracking-tight">Gemini LLM Chat</h2>
+        <p id="viewSubtitle" class="text-xs text-slate-500">Talk to Gemini through its real web interface</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-[11px] text-slate-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Powered by Playwright automation
+        </span>
+        <button id="resetBrowserBtn" title="Restart the automation browser (use if a session gets stuck)"
+                class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-[11px] text-slate-400 hover:text-white hover:border-slate-600 transition">
+          ↻ Restart browser
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile tab bar -->
+    <div class="md:hidden flex border-b border-slate-800 bg-slate-900/60">
+      <button data-tab="chat" class="nav-btn flex-1 py-3 text-xs font-medium">Chat</button>
+      <button data-tab="tts" class="nav-btn flex-1 py-3 text-xs font-medium">Voice</button>
+      <button data-tab="music" class="nav-btn flex-1 py-3 text-xs font-medium">Music</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto">
+
+      <!-- ==================== TAB 1 · GEMINI CHAT ==================== -->
+      <section id="view-chat" class="view h-full flex flex-col">
+        <div id="chatHistory" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+          <div class="max-w-3xl mx-auto space-y-4" id="chatMessages"></div>
+        </div>
+        <div class="shrink-0 border-t border-slate-800 bg-slate-900/40 px-4 sm:px-6 py-4">
+          <div class="max-w-3xl mx-auto">
+            <div id="chatTyping" class="hidden mb-3 flex items-center gap-2 text-slate-500 text-xs">
+              <span class="typing-dot w-1.5 h-1.5 rounded-full bg-fuchsia-400 inline-block"></span>
+              <span class="typing-dot w-1.5 h-1.5 rounded-full bg-fuchsia-400 inline-block"></span>
+              <span class="typing-dot w-1.5 h-1.5 rounded-full bg-fuchsia-400 inline-block"></span>
+              <span>Gemini is generating a reply…</span>
+            </div>
+            <form id="chatForm" class="flex items-end gap-3">
+              <textarea id="chatInput" rows="2"
+                class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                placeholder="Message Gemini… (Enter to send · Shift+Enter for a new line)"></textarea>
+              <button id="chatSend" type="submit"
+                class="shrink-0 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m22 2-7 20-4-9-9-4z" /><path d="M22 2 11 13" />
+                </svg>
+                <span class="hidden sm:inline">Send</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2 · AI STUDIO TTS ==================== -->
+      <section id="view-tts" class="view hidden px-4 sm:px-6 py-8">
+        <div class="max-w-3xl mx-auto space-y-6">
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6 space-y-5">
+            <div>
+              <label for="ttsText" class="block text-sm font-semibold text-white mb-1.5">Script to speak</label>
+              <textarea id="ttsText" rows="6"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-fuchsia-500 focus:ring-1 focus:ring-fuchsia-500 transition"
+                placeholder="Paste your script here — e.g. “Welcome to Nexus AI Studio, where the whole creative pipeline lives in one tab.”"></textarea>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+              <div class="flex-1">
+                <label for="ttsVoice" class="block text-sm font-semibold text-white mb-1.5">Voice</label>
+                <select id="ttsVoice"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 outline-none focus:border-fuchsia-500 focus:ring-1 focus:ring-fuchsia-500 transition">
+                  <option value="Puck">Puck — upbeat, energetic</option>
+                  <option value="Kore">Kore — firm, confident</option>
+                  <option value="Charon">Charon — deep, dramatic</option>
+                  <option value="Fenrir">Fenrir — intense, cinematic</option>
+                  <option value="Zephyr">Zephyr — bright, airy</option>
+                  <option value="Aoede">Aoede — smooth, melodic</option>
+                  <option value="Orus">Orus — steady, professional</option>
+                  <option value="Leda">Leda — youthful, expressive</option>
+                </select>
+              </div>
+              <button id="ttsGenerate"
+                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-fuchsia-600 px-5 py-3 text-sm font-semibold text-white hover:bg-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13" />
+                </svg>
+                <span>Generate Voice</span>
+              </button>
+            </div>
+            <p id="ttsStatus" class="hidden text-sm"></p>
+          </div>
+
+          <div id="ttsResult" class="hidden fade-in rounded-2xl border border-emerald-800/50 bg-emerald-950/20 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center gap-2 text-emerald-300 text-sm font-semibold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              Voice ready <span id="ttsVoiceUsed" class="font-normal text-emerald-400/70"></span>
+            </div>
+            <audio id="ttsAudio" controls class="w-full"></audio>
+            <a id="ttsDownload" href="#" download
+              class="inline-flex items-center gap-2 rounded-lg border border-emerald-700/60 bg-emerald-900/30 px-4 py-2 text-sm font-medium text-emerald-200 hover:bg-emerald-900/60 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              Download audio file
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3 · SUNO MUSIC + DOWNLOADER ==================== -->
+      <section id="view-music" class="view hidden px-4 sm:px-6 py-8">
+        <div class="max-w-3xl mx-auto space-y-6">
+
+          <!-- Generator -->
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6 space-y-5">
+            <div>
+              <label for="musicStyle" class="block text-sm font-semibold text-white mb-1.5">
+                Style tags <span class="font-normal text-slate-500">(Custom mode — optional)</span>
+              </label>
+              <input id="musicStyle" type="text"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
+                placeholder="e.g. synthwave, female vocals, 120 bpm, dreamy" />
+            </div>
+            <div>
+              <label for="musicLyrics" class="block text-sm font-semibold text-white mb-1.5">
+                Lyrics / song prompt <span class="font-normal text-slate-500">(used as prompt when no style is given)</span>
+              </label>
+              <textarea id="musicLyrics" rows="7"
+                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
+                placeholder="[Verse]&#10;Neon rivers in the night sky…&#10;&#10;[Chorus]&#10;Run until the morning comes…"></textarea>
+            </div>
+            <button id="musicCreate"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-5 py-3.5 text-sm font-bold text-slate-950 hover:bg-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>Create Song</span>
+            </button>
+            <p id="musicStatus" class="hidden text-sm"></p>
+          </div>
+
+          <!-- Result -->
+          <div id="musicResult" class="hidden fade-in rounded-2xl border border-emerald-800/50 bg-emerald-950/20 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-emerald-300 text-sm font-semibold min-w-0">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span id="songTitle" class="truncate">Track created</span>
+              </div>
+            </div>
+
+            <div id="shareLinkRow" class="hidden">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Share link</p>
+              <div class="flex items-stretch gap-2">
+                <a id="shareLink" href="#" target="_blank" rel="noopener"
+                  class="min-w-0 flex-1 truncate rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 font-mono text-xs text-cyan-300 hover:border-cyan-500 transition"></a>
+                <button id="copyShare"
+                  class="shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+
+            <div id="musicAudioWrap" class="hidden">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Preview</p>
+              <audio id="musicAudio" controls class="w-full"></audio>
+            </div>
+
+            <p id="musicNote" class="hidden text-xs text-amber-300/90 bg-amber-950/30 border border-amber-800/40 rounded-lg px-3 py-2"></p>
+          </div>
+
+          <!-- ============ FEATURE E · INTEGRATED SUNO DOWNLOADER ============ -->
+          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                  Suno Song Downloader <span class="font-normal text-slate-500 text-sm">(MP3 / MP4 / Lyrics)</span>
+                </h3>
+                <p class="mt-1 text-xs text-slate-500 leading-relaxed">
+                  Suno's free tier keeps the download button locked. Paste the generated
+                  <span class="text-slate-300 font-medium">share link above</span> (or any Suno link) into the
+                  embedded downloader below and complete its human-verification slider to grab
+                  MP3, MP4 or lyrics.
+                </p>
+              </div>
+              <a href="https://sunodown.com" target="_blank" rel="noopener"
+                class="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">
+                Open in New Tab
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+              </a>
+            </div>
+            <div class="rounded-xl overflow-hidden border border-slate-700/70 bg-white">
+              <iframe id="downloaderFrame" src="https://sunodown.com" title="Suno Song Downloader"
+                class="w-full h-[600px] block"
+                sandbox="allow-scripts allow-forms allow-popups allow-same-origin allow-downloads"
+                referrerpolicy="no-referrer"></iframe>
+            </div>
+            <p class="text-[11px] text-slate-600">
+              If the embedded frame stays blank, the downloader may block embedding — use the
+              <span class="text-slate-400 font-medium">Open in New Tab</span> button instead.
+              (Swap the URL in <code class="font-mono text-slate-500">frontend/index.html</code> if the service ever moves.)
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* =========================================================================
+   Nexus AI Studio — frontend controller
+   Endpoints (must match backend/main.py):
+     GET  /api/health   {status, browser, session, ...}
+     POST /api/chat     {prompt}                 -> {status, reply}
+     POST /api/tts      {text, voice}            -> {status, audio_url, file, voice}
+     POST /api/music    {lyrics, style}          -> {status, share_link, audio_url, ...}
+   ========================================================================= */
+(() => {
+  "use strict";
+
+  const $ = (sel) => document.querySelector(sel);
+  const state = { tab: "chat", chat: [], shareLink: "", chatBusy: false, ttsBusy: false, musicBusy: false };
+
+  const VIEW_META = {
+    chat:  { title: "Gemini LLM Chat",        subtitle: "Talk to Gemini through its real web interface" },
+    tts:   { title: "AI Studio Voice (TTS)",  subtitle: "Turn scripts into speech via Google AI Studio" },
+    music: { title: "Suno AI Music + Downloader", subtitle: "Generate tracks and download them without limits" },
+  };
+
+  /* ---------- generic fetch helper with error contract ---------- */
+  async function api(path, body) {
+    let res;
+    try {
+      res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    } catch (err) {
+      throw new Error("Cannot reach the Nexus backend — is `python backend/main.py` running?");
+    }
+    let data;
+    try { data = await res.json(); } catch { throw new Error(`Server returned HTTP ${res.status}`); }
+    if (!res.ok || data.status === "error") {
+      throw new Error(data.detail || data.message || `Request failed (HTTP ${res.status})`);
+    }
+    return data;
+  }
+
+  /* ---------- small UI utilities ---------- */
+  function setLoading(button, busy, busyLabel) {
+    if (busy) {
+      button.dataset.label = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+        <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4z"/></svg>
+        <span>${busyLabel || "Working…"}</span>`;
+    } else {
+      button.disabled = false;
+      if (button.dataset.label) button.innerHTML = button.dataset.label;
+    }
+  }
+
+  function setStatus(el, message, kind) {
+    if (!message) { el.classList.add("hidden"); return; }
+    el.textContent = message;
+    el.classList.remove("hidden", "text-red-400", "text-amber-300", "text-emerald-300", "text-slate-400");
+    el.classList.add(kind === "error" ? "text-red-400" : kind === "success" ? "text-emerald-300"
+      : kind === "warn" ? "text-amber-300" : "text-slate-400");
+  }
+
+  async function copyText(text, button) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    if (button) {
+      const old = button.textContent;
+      button.textContent = "Copied!";
+      setTimeout(() => { button.textContent = old; }, 1500);
+    }
+  }
+
+  /* ---------- tabs ---------- */
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".view").forEach((v) => v.classList.add("hidden"));
+    $(`#view-${tab}`).classList.remove("hidden");
+    $("#viewTitle").textContent = VIEW_META[tab].title;
+    $("#viewSubtitle").textContent = VIEW_META[tab].subtitle;
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      const active = btn.dataset.tab === tab;
+      btn.classList.toggle("bg-slate-800", active);
+      btn.classList.toggle("text-white", active);
+      btn.classList.toggle("text-slate-400", !active);
+      btn.classList.toggle("hover:text-white", !active);
+      btn.classList.toggle("hover:bg-slate-800/60", !active);
+    });
+  }
+  document.querySelectorAll(".nav-btn").forEach((btn) =>
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+  /* ---------- health indicator ---------- */
+  async function checkHealth() {
+    const dot = $("#healthDot"), label = $("#healthLabel"), session = $("#healthSession");
+    try {
+      const res = await fetch("/api/health");
+      const data = await res.json();
+      dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+      label.textContent = "Backend connected";
+      label.className = "text-sm font-medium text-emerald-300";
+      session.textContent = `Browser: ${data.browser} · session ${data.session}`;
+    } catch {
+      dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+      label.textContent = "Backend offline";
+      label.className = "text-sm font-medium text-red-400";
+      session.textContent = "Start it: python backend/main.py";
+    }
+  }
+  $("#resetBrowserBtn").addEventListener("click", async () => {
+    try {
+      await fetch("/api/reset-browser", { method: "POST" });
+      checkHealth();
+    } catch { /* indicator already shows offline */ }
+  });
+
+  /* ---------- Tab 1 · Gemini chat ---------- */
+  const CHAT_KEY = "nexus_chat_history";
+  const SUGGESTIONS = [
+    "Explain quantum computing in one paragraph",
+    "Write a haiku about monsoon rain",
+    "Give me 3 startup ideas for Rajshahi",
+    "Summarize the plot of Interstellar",
+  ];
+
+  function chatBubble(role, text, isError) {
+    const wrap = document.createElement("div");
+    wrap.className = "flex " + (role === "user" ? "justify-end" : "justify-start");
+    const bubble = document.createElement("div");
+    bubble.className =
+      (role === "user"
+        ? "bg-indigo-600/90 text-white rounded-2xl rounded-br-md"
+        : isError
+          ? "bg-red-950/60 border border-red-800/60 text-red-200 rounded-2xl rounded-bl-md"
+          : "bg-slate-800 text-slate-100 rounded-2xl rounded-bl-md")
+      + " max-w-[85%] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap fade-in";
+    bubble.textContent = text;
+    wrap.appendChild(bubble);
+    return wrap;
+  }
+
+  function renderChat() {
+    const box = $("#chatMessages");
+    box.innerHTML = "";
+    if (!state.chat.length) {
+      const empty = document.createElement("div");
+      empty.className = "py-16 text-center";
+      empty.innerHTML = `
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-800/80 grid place-items-center mb-4">
+          <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+        </div>
+        <p class="text-slate-400 text-sm mb-4">Ask Gemini anything — replies come straight from the real web UI.</p>
+        <div class="flex flex-wrap justify-center gap-2"></div>`;
+      const chips = empty.querySelector("div.flex");
+      SUGGESTIONS.forEach((prompt) => {
+        const chip = document.createElement("button");
+        chip.className = "rounded-full border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs text-slate-300 hover:border-indigo-500 hover:text-white transition";
+        chip.textContent = prompt;
+        chip.addEventListener("click", () => { $("#chatInput").value = prompt; sendMessage(); });
+        chips.appendChild(chip);
+      });
+      box.appendChild(empty);
+      return;
+    }
+    state.chat.forEach((m) => box.appendChild(chatBubble(m.role, m.text, m.error)));
+    scrollChat();
+  }
+
+  function scrollChat() {
+    const scroller = $("#chatHistory");
+    scroller.scrollTop = scroller.scrollHeight;
+  }
+
+  function pushChat(entry) {
+    state.chat.push(entry);
+    try { localStorage.setItem(CHAT_KEY, JSON.stringify(state.chat.slice(-60))); } catch {}
+    const box = $("#chatMessages");
+    if (box.querySelector(".py-16")) renderChat();
+    else { box.appendChild(chatBubble(entry.role, entry.text, entry.error)); scrollChat(); }
+  }
+
+  async function sendMessage() {
+    const input = $("#chatInput");
+    const prompt = input.value.trim();
+    if (!prompt || state.chatBusy) return;
+    state.chatBusy = true;
+    input.value = "";
+    pushChat({ role: "user", text: prompt });
+    $("#chatTyping").classList.remove("hidden");
+    setLoading($("#chatSend"), true, "…");
+    scrollChat();
+    try {
+      const data = await api("/api/chat", { prompt });
+      pushChat({ role: "ai", text: data.reply || "(empty reply)" });
+    } catch (err) {
+      pushChat({ role: "ai", text: "⚠ " + err.message, error: true });
+    } finally {
+      state.chatBusy = false;
+      $("#chatTyping").classList.add("hidden");
+      setLoading($("#chatSend"), false);
+      input.focus();
+    }
+  }
+  $("#chatForm").addEventListener("submit", (e) => { e.preventDefault(); sendMessage(); });
+  $("#chatInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  /* ---------- Tab 2 · AI Studio TTS ---------- */
+  async function generateTTS() {
+    const text = $("#ttsText").value.trim();
+    if (!text) { setStatus($("#ttsStatus"), "Type a script first.", "error"); return; }
+    if (state.ttsBusy) return;
+    state.ttsBusy = true;
+    setLoading($("#ttsGenerate"), true, "Generating…");
+    setStatus($("#ttsStatus"), "Talking to Google AI Studio — this can take up to a minute…", "info");
+    $("#ttsResult").classList.add("hidden");
+    try {
+      const data = await api("/api/tts", { text, voice: $("#ttsVoice").value });
+      const audio = $("#ttsAudio");
+      audio.src = data.audio_url;
+      audio.load();
+      const dl = $("#ttsDownload");
+      dl.href = data.audio_url;
+      dl.setAttribute("download", data.file || "nexus-tts");
+      $("#ttsVoiceUsed").textContent = `· ${data.voice || ""}`;
+      $("#ttsResult").classList.remove("hidden");
+      setStatus($("#ttsStatus"), `Audio ready: ${data.file}`, "success");
+    } catch (err) {
+      setStatus($("#ttsStatus"), err.message, "error");
+    } finally {
+      state.ttsBusy = false;
+      setLoading($("#ttsGenerate"), false);
+    }
+  }
+  $("#ttsGenerate").addEventListener("click", generateTTS);
+
+  /* ---------- Tab 3 · Suno music + downloader ---------- */
+  async function createSong() {
+    const lyrics = $("#musicLyrics").value.trim();
+    const style = $("#musicStyle").value.trim();
+    if (!lyrics) { setStatus($("#musicStatus"), "Write your lyrics or song prompt first.", "error"); return; }
+    if (state.musicBusy) return;
+    state.musicBusy = true;
+    setLoading($("#musicCreate"), true, "Creating on Suno…");
+    setStatus($("#musicStatus"), "Suno is composing — tracks usually take 30–120 seconds. Keep this tab open.", "info");
+    $("#musicResult").classList.add("hidden");
+    try {
+      const data = await api("/api/music", { lyrics, style });
+      state.shareLink = data.share_link || "";
+
+      $("#songTitle").textContent = data.title || "Track created on Suno";
+      if (state.shareLink) {
+        const link = $("#shareLink");
+        link.href = state.shareLink;
+        link.textContent = state.shareLink;
+        $("#shareLinkRow").classList.remove("hidden");
+      } else {
+        $("#shareLinkRow").classList.add("hidden");
+      }
+
+      const audioUrl = data.local_audio_url || data.audio_url;
+      if (audioUrl) {
+        const audio = $("#musicAudio");
+        audio.src = audioUrl;
+        audio.load();
+        $("#musicAudioWrap").classList.remove("hidden");
+      } else {
+        $("#musicAudioWrap").classList.add("hidden");
+      }
+
+      if (data.note) {
+        $("#musicNote").textContent = "⏳ " + data.note;
+        $("#musicNote").classList.remove("hidden");
+      } else {
+        $("#musicNote").classList.add("hidden");
+      }
+
+      $("#musicResult").classList.remove("hidden");
+      setStatus($("#musicStatus"),
+        data.status === "partial" ? "Track queued — audio will appear on Suno shortly." : "Song created.",
+        "success");
+    } catch (err) {
+      setStatus($("#musicStatus"), err.message, "error");
+    } finally {
+      state.musicBusy = false;
+      setLoading($("#musicCreate"), false);
+    }
+  }
+  $("#musicCreate").addEventListener("click", createSong);
+  $("#copyShare").addEventListener("click", () => copyText(state.shareLink, $("#copyShare")));
+
+  /* ---------- boot ---------- */
+  try {
+    state.chat = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
+    if (!Array.isArray(state.chat)) state.chat = [];
+  } catch { state.chat = []; }
+  renderChat();
+  switchTab("chat");
+  checkHealth();
+  setInterval(checkHealth, 12000);
+})();
+</script>
+</body>
+</html>

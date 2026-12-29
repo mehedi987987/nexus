@@ -1,0 +1,10 @@
+# Nexus AI Studio — backend dependencies (Python 3.10+)
+
+# Web server + API
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+
+# Browser automation
+playwright>=1.44
+playwright-stealth>=1.0.6
