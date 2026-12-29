@@ -51,6 +51,14 @@ from playwright.async_api import (
 )
 from pydantic import BaseModel, Field
 
+# Shared browser-channel picker: opens the profile with the PC's real
+# Chrome/Edge (Google blocks automation Chromium at sign-in), falling back
+# to the bundled Chromium only if neither is installed.
+try:  # imported as `python backend/main.py` (backend dir on sys.path)
+    import browser_channel as _bchannel
+except ImportError:  # imported as `uvicorn backend.main:app` from the repo root
+    from backend import browser_channel as _bchannel
+
 # ---------------------------------------------------------------------------
 # playwright-stealth compatibility shim
 # (1.x exposes `stealth_async(page)`, 2.x exposes `Stealth().apply_stealth_async(page)`;
@@ -147,6 +155,7 @@ class BrowserManager:
         self._pw = None                     # Playwright driver
         self._context: Optional[BrowserContext] = None
         self._lock = asyncio.Lock()
+        self.channel: str = "chromium"      # browser engine actually in use
 
     def is_running(self) -> bool:
         if self._context is None:
@@ -160,26 +169,27 @@ class BrowserManager:
     async def get_context(self) -> BrowserContext:
         async with self._lock:
             if self._context is None or not self.is_running():
-                logger.info("Launching persistent Chromium context (headless=%s) ...", HEADLESS)
+                logger.info("Launching persistent browser context (headless=%s) ...", HEADLESS)
                 try:
                     if self._pw is None:
                         self._pw = await async_playwright().start()
-                    self._context = await self._pw.chromium.launch_persistent_context(
-                        str(SESSION_DIR),
+                    self._context, self.channel = await _bchannel.launch_persistent_context(
+                        self._pw,
                         headless=HEADLESS,
                         args=CHROMIUM_ARGS,
                         viewport=VIEWPORT,
                     )
                 except Exception as exc:
                     raise AutomationError(
-                        "Could not start the Chromium browser. Did you run "
-                        "`playwright install chromium`? If a previous session is stuck, "
-                        f"delete backend/browser_session and run login_setup.py again. ({exc})"
+                        "Could not start the browser (tried Chrome, Edge, Chromium). "
+                        "Did you run setup.bat / `playwright install chromium`? If a "
+                        "previous session is stuck, delete backend/browser_session and "
+                        f"run login_setup.py again. ({exc})"
                     ) from exc
                 context = self._context
                 context.set_default_timeout(30_000)
                 context.set_default_navigation_timeout(NAV_TIMEOUT_MS)
-                logger.info("Persistent browser context ready.")
+                logger.info("Persistent context ready (browser=%s).", self.channel)
             return self._context
 
     async def new_page(self) -> Page:
@@ -208,7 +218,9 @@ class BrowserManager:
                 self._pw = None
 
     def describe(self) -> str:
-        return "running" if self.is_running() else "idle"
+        if self.is_running():
+            return f"running ({self.channel})"
+        return f"idle ({self.channel})"
 
 
 browser_manager = BrowserManager()

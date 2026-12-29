@@ -169,6 +169,7 @@ usually needs **zero** code edits.
 | Symptom | Fix |
 |---|---|
 | `Could not start the Chromium browser` | Run `playwright install chromium`; if a session is stuck delete `backend/browser_session` and redo login |
+| Google says *"Couldn't sign you in — this browser may not be secure"* | `login.bat` now opens your **real Chrome/Edge**, which Google accepts — make sure Chrome or Edge is installed, click *Try again* once if it still appears |
 | `Backend offline` in the sidebar | Start the server: `python backend/main.py` |
 | `session missing` in the sidebar | Run `python backend/login_setup.py` once |
 | Chat says "could not find the Gemini prompt box" | Not logged in (redo step 2) or UI drift — see *Maintenance* above |
