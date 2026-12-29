@@ -8,25 +8,82 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <script>
   tailwind.config = {
     theme: {
       extend: {
         fontFamily: {
           sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
           mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
         },
       },
     },
   };
 </script>
+
+<!-- Glassmorphism component classes (processed by the Tailwind Play CDN) -->
+<style type="text/tailwindcss">
+  .glass-card {
+    @apply bg-white/[0.045] backdrop-blur-2xl border border-white/[0.08] rounded-2xl;
+    box-shadow: 0 8px 32px rgba(2, 2, 15, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  .glass-input {
+    @apply w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/25 outline-none transition;
+    color-scheme: dark;
+  }
+  .glass-input:focus {
+    @apply border-violet-400/50 ring-2 ring-violet-500/20;
+  }
+  .nav-btn { @apply text-white/45 hover:text-white hover:bg-white/[0.05] transition-colors; }
+  .nav-btn.active {
+    @apply bg-white/[0.08] text-white;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 24px rgba(124, 58, 237, 0.18);
+  }
+  .glass-chip { @apply rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs text-white/70 transition hover:border-fuchsia-400/40 hover:text-white hover:bg-white/[0.08]; }
+  .glass-btn { @apply inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-white/80 transition hover:bg-white/[0.1] hover:text-white; }
+  .glass-pill { @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] text-white/50; }
+</style>
+
+<!-- Aurora background, animations & polish (plain CSS) -->
 <style>
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: #020617; }
-  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 8px; border: 2px solid #020617; }
-  ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, .09);
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .18); background-clip: padding-box; }
+  ::selection { background: rgba(139, 92, 246, .45); color: #fff; }
+  textarea { resize: vertical; }
+  audio { width: 100%; color-scheme: dark; }
 
+  /* ---- Aurora backdrop ---- */
+  .aurora { position: absolute; width: 34rem; height: 34rem; border-radius: 9999px; filter: blur(110px); will-change: transform; }
+  .aurora-1 { background: #d946ef; top: -9rem; left: -7rem;  opacity: .30; animation: drift-a 28s ease-in-out infinite; }
+  .aurora-2 { background: #4f46e5; top: 28%; right: -11rem; opacity: .32; animation: drift-b 36s ease-in-out infinite; }
+  .aurora-3 { background: #06b6d4; bottom: -13rem; left: 22%; opacity: .20; animation: drift-c 31s ease-in-out infinite; }
+  .aurora-4 { background: #7c3aed; top: 52%; left: 38%; width: 22rem; height: 22rem; opacity: .24; animation: drift-b 42s ease-in-out infinite reverse; }
+
+  @keyframes drift-a {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%      { transform: translate(70px, 50px) scale(1.15); }
+    66%      { transform: translate(-40px, 90px) scale(0.92); }
+  }
+  @keyframes drift-b {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    40%      { transform: translate(-90px, -60px) scale(1.12); }
+    70%      { transform: translate(50px, 40px) scale(0.95); }
+  }
+  @keyframes drift-c {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50%      { transform: translate(80px, -70px) scale(1.18); }
+  }
+
+  /* ---- Micro animations ---- */
   .typing-dot { animation: typingBounce 1.2s infinite ease-in-out; }
   .typing-dot:nth-child(2) { animation-delay: 0.18s; }
   .typing-dot:nth-child(3) { animation-delay: 0.36s; }
@@ -36,47 +93,64 @@
   }
   .fade-in { animation: fadeIn .25s ease-out; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  textarea { resize: vertical; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora, .typing-dot, .fade-in { animation: none !important; }
+  }
 </style>
 </head>
-<body class="bg-slate-950 text-slate-200 font-sans antialiased">
+<body class="bg-[#070511] text-white/90 font-sans antialiased">
 
-<div class="flex h-screen overflow-hidden">
+<!-- ======================= AURORA BACKDROP ======================= -->
+<div class="fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+  <div class="aurora aurora-1"></div>
+  <div class="aurora aurora-2"></div>
+  <div class="aurora aurora-3"></div>
+  <div class="aurora aurora-4"></div>
+  <div class="absolute inset-0 bg-gradient-to-b from-[#070511]/30 via-transparent to-[#070511]/70"></div>
+  <div class="absolute inset-0 opacity-[0.035]"
+       style="background-image:url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>&quot;)"></div>
+  <div class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-fuchsia-400/50 to-transparent"></div>
+</div>
+
+<div class="relative flex h-screen overflow-hidden">
 
   <!-- ============================ SIDEBAR ============================ -->
-  <aside class="w-64 shrink-0 hidden md:flex flex-col border-r border-slate-800 bg-slate-900/50 backdrop-blur">
+  <aside class="w-64 shrink-0 hidden md:flex flex-col border-r border-white/[0.06] bg-white/[0.02] backdrop-blur-2xl">
     <!-- Brand -->
-    <div class="flex items-center gap-3 px-5 py-5 border-b border-slate-800/70">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400 grid place-items-center shadow-lg shadow-indigo-500/25">
+    <div class="flex items-center gap-3 px-5 py-5 border-b border-white/[0.06]">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 grid place-items-center shadow-[0_0_28px_rgba(217,70,239,0.45)]">
         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
           <path d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
       </div>
       <div>
-        <h1 class="text-white font-bold leading-tight tracking-tight">Nexus AI Studio</h1>
-        <p class="text-[11px] text-slate-500 leading-tight">Local automation · No API keys</p>
+        <h1 class="font-display text-white font-bold leading-tight tracking-tight">
+          Nexus <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-300 via-fuchsia-300 to-cyan-300">AI Studio</span>
+        </h1>
+        <p class="text-[11px] text-white/40 leading-tight">Local automation · No API keys</p>
       </div>
     </div>
 
     <!-- Navigation -->
     <nav class="flex-1 px-3 py-4 space-y-1">
-      <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-600">Workspaces</p>
+      <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">Workspaces</p>
 
-      <button data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
-        <svg class="w-4.5 h-4.5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+      <button data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
         <span>Gemini LLM Chat</span>
       </button>
 
-      <button data-tab="tts" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+      <button data-tab="tts" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
           <path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13" />
         </svg>
         <span>AI Studio Voice (TTS)</span>
       </button>
 
-      <button data-tab="music" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+      <button data-tab="music" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
         </svg>
@@ -86,15 +160,15 @@
 
     <!-- Live backend status -->
     <div class="px-4 pb-4">
-      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-2">
+      <div class="glass-card p-4 space-y-2">
         <div class="flex items-center gap-2.5">
-          <span id="healthDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 animate-pulse"></span>
-          <span id="healthLabel" class="text-sm font-medium text-slate-400">Checking backend…</span>
+          <span id="healthDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 animate-pulse"></span>
+          <span id="healthLabel" class="text-sm font-medium text-white/60">Checking backend…</span>
         </div>
-        <p id="healthSession" class="text-[11px] text-slate-500 leading-snug">GET /api/health</p>
-        <div class="flex items-center justify-between pt-1 border-t border-slate-800/70">
-          <span class="text-[10px] text-slate-600">Nexus AI Studio</span>
-          <span class="text-[10px] font-mono text-slate-600">v1.0</span>
+        <p id="healthSession" class="text-[11px] text-white/35 leading-snug">GET /api/health</p>
+        <div class="flex items-center justify-between pt-1 border-t border-white/[0.06]">
+          <span class="text-[10px] text-white/30">Nexus AI Studio</span>
+          <span class="text-[10px] font-mono text-white/30">v1.0</span>
         </div>
       </div>
     </div>
@@ -104,30 +178,29 @@
   <main class="flex-1 flex flex-col min-w-0">
 
     <!-- Header -->
-    <header class="shrink-0 flex items-center justify-between gap-4 border-b border-slate-800 bg-slate-950/80 backdrop-blur px-6 py-4">
+    <header class="shrink-0 flex items-center justify-between gap-4 border-b border-white/[0.06] bg-white/[0.02] backdrop-blur-2xl px-6 py-4">
       <div class="flex items-center gap-3 md:hidden">
-        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-cyan-400 grid place-items-center">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 grid place-items-center shadow-[0_0_20px_rgba(217,70,239,0.4)]">
           <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         </div>
-        <span class="font-bold text-white">Nexus AI Studio</span>
+        <span class="font-display font-bold text-white">Nexus AI Studio</span>
       </div>
       <div class="hidden md:block">
-        <h2 id="viewTitle" class="text-lg font-bold text-white tracking-tight">Gemini LLM Chat</h2>
-        <p id="viewSubtitle" class="text-xs text-slate-500">Talk to Gemini through its real web interface</p>
+        <h2 id="viewTitle" class="font-display text-lg font-bold text-white tracking-tight">Gemini LLM Chat</h2>
+        <p id="viewSubtitle" class="text-xs text-white/40">Talk to Gemini through its real web interface</p>
       </div>
       <div class="flex items-center gap-2">
-        <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-[11px] text-slate-400">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Powered by Playwright automation
+        <span class="glass-pill hidden sm:inline-flex">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"></span> Powered by Playwright automation
         </span>
-        <button id="resetBrowserBtn" title="Restart the automation browser (use if a session gets stuck)"
-                class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-[11px] text-slate-400 hover:text-white hover:border-slate-600 transition">
+        <button id="resetBrowserBtn" title="Restart the automation browser (use if a session gets stuck)" class="glass-btn">
           ↻ Restart browser
         </button>
       </div>
     </header>
 
     <!-- Mobile tab bar -->
-    <div class="md:hidden flex border-b border-slate-800 bg-slate-900/60">
+    <div class="md:hidden flex border-b border-white/[0.06] bg-white/[0.02] backdrop-blur-xl">
       <button data-tab="chat" class="nav-btn flex-1 py-3 text-xs font-medium">Chat</button>
       <button data-tab="tts" class="nav-btn flex-1 py-3 text-xs font-medium">Voice</button>
       <button data-tab="music" class="nav-btn flex-1 py-3 text-xs font-medium">Music</button>
@@ -140,20 +213,19 @@
         <div id="chatHistory" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
           <div class="max-w-3xl mx-auto space-y-4" id="chatMessages"></div>
         </div>
-        <div class="shrink-0 border-t border-slate-800 bg-slate-900/40 px-4 sm:px-6 py-4">
+        <div class="shrink-0 border-t border-white/[0.06] bg-white/[0.02] backdrop-blur-xl px-4 sm:px-6 py-4">
           <div class="max-w-3xl mx-auto">
-            <div id="chatTyping" class="hidden mb-3 flex items-center gap-2 text-slate-500 text-xs">
+            <div id="chatTyping" class="hidden mb-3 flex items-center gap-2 text-white/50 text-xs">
               <span class="typing-dot w-1.5 h-1.5 rounded-full bg-fuchsia-400 inline-block"></span>
               <span class="typing-dot w-1.5 h-1.5 rounded-full bg-fuchsia-400 inline-block"></span>
               <span class="typing-dot w-1.5 h-1.5 rounded-full bg-fuchsia-400 inline-block"></span>
               <span>Gemini is generating a reply…</span>
             </div>
             <form id="chatForm" class="flex items-end gap-3">
-              <textarea id="chatInput" rows="2"
-                class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+              <textarea id="chatInput" rows="2" class="glass-input flex-1"
                 placeholder="Message Gemini… (Enter to send · Shift+Enter for a new line)"></textarea>
               <button id="chatSend" type="submit"
-                class="shrink-0 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                class="shrink-0 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-fuchsia-600/25 hover:brightness-110 hover:shadow-fuchsia-500/40 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/40 disabled:opacity-40 disabled:cursor-not-allowed transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                   <path d="m22 2-7 20-4-9-9-4z" /><path d="M22 2 11 13" />
                 </svg>
@@ -167,18 +239,16 @@
       <!-- ==================== TAB 2 · AI STUDIO TTS ==================== -->
       <section id="view-tts" class="view hidden px-4 sm:px-6 py-8">
         <div class="max-w-3xl mx-auto space-y-6">
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6 space-y-5">
+          <div class="glass-card p-5 sm:p-6 space-y-5">
             <div>
-              <label for="ttsText" class="block text-sm font-semibold text-white mb-1.5">Script to speak</label>
-              <textarea id="ttsText" rows="6"
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-fuchsia-500 focus:ring-1 focus:ring-fuchsia-500 transition"
+              <label for="ttsText" class="block text-sm font-semibold text-white/85 mb-1.5">Script to speak</label>
+              <textarea id="ttsText" rows="6" class="glass-input"
                 placeholder="Paste your script here — e.g. “Welcome to Nexus AI Studio, where the whole creative pipeline lives in one tab.”"></textarea>
             </div>
             <div class="flex flex-col sm:flex-row sm:items-end gap-4">
               <div class="flex-1">
-                <label for="ttsVoice" class="block text-sm font-semibold text-white mb-1.5">Voice</label>
-                <select id="ttsVoice"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 outline-none focus:border-fuchsia-500 focus:ring-1 focus:ring-fuchsia-500 transition">
+                <label for="ttsVoice" class="block text-sm font-semibold text-white/85 mb-1.5">Voice</label>
+                <select id="ttsVoice" class="glass-input">
                   <option value="Puck">Puck — upbeat, energetic</option>
                   <option value="Kore">Kore — firm, confident</option>
                   <option value="Charon">Charon — deep, dramatic</option>
@@ -190,7 +260,7 @@
                 </select>
               </div>
               <button id="ttsGenerate"
-                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-fuchsia-600 px-5 py-3 text-sm font-semibold text-white hover:bg-fuchsia-500 focus:outline-none focus:ring-2 focus:ring-fuchsia-400 disabled:opacity-50 disabled:cursor-not-allowed transition">
+                class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-fuchsia-600/30 hover:brightness-110 hover:shadow-fuchsia-500/40 focus:outline-none focus:ring-2 focus:ring-fuchsia-400/40 disabled:opacity-40 disabled:cursor-not-allowed transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9.5 9.5 0 0 1 0 13" />
                 </svg>
@@ -200,14 +270,15 @@
             <p id="ttsStatus" class="hidden text-sm"></p>
           </div>
 
-          <div id="ttsResult" class="hidden fade-in rounded-2xl border border-emerald-800/50 bg-emerald-950/20 p-5 sm:p-6 space-y-4">
+          <div id="ttsResult" class="hidden fade-in rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] backdrop-blur-xl p-5 sm:p-6 space-y-4 shadow-[0_8px_32px_rgba(16,185,129,0.12)]">
             <div class="flex items-center gap-2 text-emerald-300 text-sm font-semibold">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
               Voice ready <span id="ttsVoiceUsed" class="font-normal text-emerald-400/70"></span>
             </div>
-            <audio id="ttsAudio" controls class="w-full"></audio>
-            <a id="ttsDownload" href="#" download
-              class="inline-flex items-center gap-2 rounded-lg border border-emerald-700/60 bg-emerald-900/30 px-4 py-2 text-sm font-medium text-emerald-200 hover:bg-emerald-900/60 transition">
+            <div class="rounded-xl overflow-hidden border border-white/10 bg-black/40">
+              <audio id="ttsAudio" controls></audio>
+            </div>
+            <a id="ttsDownload" href="#" download class="glass-btn text-emerald-200 border-emerald-400/30 bg-emerald-500/10 hover:bg-emerald-500/20 hover:text-white">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
               Download audio file
             </a>
@@ -220,25 +291,23 @@
         <div class="max-w-3xl mx-auto space-y-6">
 
           <!-- Generator -->
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6 space-y-5">
+          <div class="glass-card p-5 sm:p-6 space-y-5">
             <div>
-              <label for="musicStyle" class="block text-sm font-semibold text-white mb-1.5">
-                Style tags <span class="font-normal text-slate-500">(Custom mode — optional)</span>
+              <label for="musicStyle" class="block text-sm font-semibold text-white/85 mb-1.5">
+                Style tags <span class="font-normal text-white/40">(Custom mode — optional)</span>
               </label>
-              <input id="musicStyle" type="text"
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
+              <input id="musicStyle" type="text" class="glass-input"
                 placeholder="e.g. synthwave, female vocals, 120 bpm, dreamy" />
             </div>
             <div>
-              <label for="musicLyrics" class="block text-sm font-semibold text-white mb-1.5">
-                Lyrics / song prompt <span class="font-normal text-slate-500">(used as prompt when no style is given)</span>
+              <label for="musicLyrics" class="block text-sm font-semibold text-white/85 mb-1.5">
+                Lyrics / song prompt <span class="font-normal text-white/40">(used as prompt when no style is given)</span>
               </label>
-              <textarea id="musicLyrics" rows="7"
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
+              <textarea id="musicLyrics" rows="7" class="glass-input"
                 placeholder="[Verse]&#10;Neon rivers in the night sky…&#10;&#10;[Chorus]&#10;Run until the morning comes…"></textarea>
             </div>
             <button id="musicCreate"
-              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-600 px-5 py-3.5 text-sm font-bold text-slate-950 hover:bg-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed transition">
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-cyan-500/30 hover:brightness-110 hover:shadow-cyan-400/40 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 disabled:opacity-40 disabled:cursor-not-allowed transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
               <span>Create Song</span>
             </button>
@@ -246,65 +315,63 @@
           </div>
 
           <!-- Result -->
-          <div id="musicResult" class="hidden fade-in rounded-2xl border border-emerald-800/50 bg-emerald-950/20 p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2 text-emerald-300 text-sm font-semibold min-w-0">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                <span id="songTitle" class="truncate">Track created</span>
-              </div>
+          <div id="musicResult" class="hidden fade-in rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.06] backdrop-blur-xl p-5 sm:p-6 space-y-4 shadow-[0_8px_32px_rgba(16,185,129,0.12)]">
+            <div class="flex items-center gap-2 text-emerald-300 text-sm font-semibold min-w-0">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <span id="songTitle" class="truncate">Track created</span>
             </div>
 
             <div id="shareLinkRow" class="hidden">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Share link</p>
+              <p class="text-xs font-semibold uppercase tracking-[0.15em] text-white/40 mb-1.5">Share link</p>
               <div class="flex items-stretch gap-2">
                 <a id="shareLink" href="#" target="_blank" rel="noopener"
-                  class="min-w-0 flex-1 truncate rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 font-mono text-xs text-cyan-300 hover:border-cyan-500 transition"></a>
-                <button id="copyShare"
-                  class="shrink-0 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">
-                  Copy Link
-                </button>
+                  class="min-w-0 flex-1 truncate rounded-lg border border-white/10 bg-black/30 px-3 py-2.5 font-mono text-xs text-cyan-300 hover:border-cyan-400/50 transition"></a>
+                <button id="copyShare" class="glass-btn">Copy Link</button>
               </div>
             </div>
 
             <div id="musicAudioWrap" class="hidden">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Preview</p>
-              <audio id="musicAudio" controls class="w-full"></audio>
+              <p class="text-xs font-semibold uppercase tracking-[0.15em] text-white/40 mb-1.5">Preview</p>
+              <div class="rounded-xl overflow-hidden border border-white/10 bg-black/40">
+                <audio id="musicAudio" controls></audio>
+              </div>
             </div>
 
-            <p id="musicNote" class="hidden text-xs text-amber-300/90 bg-amber-950/30 border border-amber-800/40 rounded-lg px-3 py-2"></p>
+            <p id="musicNote" class="hidden text-xs text-amber-300/90 bg-amber-500/10 border border-amber-400/25 rounded-lg px-3 py-2"></p>
           </div>
 
           <!-- ============ FEATURE E · INTEGRATED SUNO DOWNLOADER ============ -->
-          <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 sm:p-6 space-y-4">
+          <div class="glass-card p-5 sm:p-6 space-y-4">
             <div class="flex items-start justify-between gap-3">
               <div>
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-                  Suno Song Downloader <span class="font-normal text-slate-500 text-sm">(MP3 / MP4 / Lyrics)</span>
+                <h3 class="font-display text-base font-bold text-white flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+                  Suno Song Downloader <span class="font-normal text-white/40 text-sm">(MP3 / MP4 / Lyrics)</span>
                 </h3>
-                <p class="mt-1 text-xs text-slate-500 leading-relaxed">
+                <p class="mt-1 text-xs text-white/45 leading-relaxed">
                   Suno's free tier keeps the download button locked. Paste the generated
-                  <span class="text-slate-300 font-medium">share link above</span> (or any Suno link) into the
+                  <span class="text-white/75 font-medium">share link above</span> (or any Suno link) into the
                   embedded downloader below and complete its human-verification slider to grab
                   MP3, MP4 or lyrics.
                 </p>
               </div>
-              <a href="https://sunodown.com" target="_blank" rel="noopener"
-                class="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">
+              <a href="https://sunodown.com" target="_blank" rel="noopener" class="glass-btn shrink-0">
                 Open in New Tab
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
               </a>
             </div>
-            <div class="rounded-xl overflow-hidden border border-slate-700/70 bg-white">
-              <iframe id="downloaderFrame" src="https://sunodown.com" title="Suno Song Downloader"
-                class="w-full h-[600px] block"
-                sandbox="allow-scripts allow-forms allow-popups allow-same-origin allow-downloads"
-                referrerpolicy="no-referrer"></iframe>
+            <div class="rounded-2xl p-[1px] bg-gradient-to-br from-white/25 via-white/10 to-transparent shadow-[0_8px_40px_rgba(56,189,248,0.10)]">
+              <div class="rounded-[15px] overflow-hidden bg-[#0a0817]">
+                <iframe id="downloaderFrame" src="https://sunodown.com" title="Suno Song Downloader"
+                  class="w-full h-[600px] block"
+                  sandbox="allow-scripts allow-forms allow-popups allow-same-origin allow-downloads"
+                  referrerpolicy="no-referrer"></iframe>
+              </div>
             </div>
-            <p class="text-[11px] text-slate-600">
+            <p class="text-[11px] text-white/35">
               If the embedded frame stays blank, the downloader may block embedding — use the
-              <span class="text-slate-400 font-medium">Open in New Tab</span> button instead.
-              (Swap the URL in <code class="font-mono text-slate-500">frontend/index.html</code> if the service ever moves.)
+              <span class="text-white/55 font-medium">Open in New Tab</span> button instead.
+              (Swap the URL in <code class="font-mono text-white/45">frontend/index.html</code> if the service ever moves.)
             </p>
           </div>
 
@@ -401,14 +468,8 @@
     $(`#view-${tab}`).classList.remove("hidden");
     $("#viewTitle").textContent = VIEW_META[tab].title;
     $("#viewSubtitle").textContent = VIEW_META[tab].subtitle;
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      const active = btn.dataset.tab === tab;
-      btn.classList.toggle("bg-slate-800", active);
-      btn.classList.toggle("text-white", active);
-      btn.classList.toggle("text-slate-400", !active);
-      btn.classList.toggle("hover:text-white", !active);
-      btn.classList.toggle("hover:bg-slate-800/60", !active);
-    });
+    document.querySelectorAll(".nav-btn").forEach((btn) =>
+      btn.classList.toggle("active", btn.dataset.tab === tab));
   }
   document.querySelectorAll(".nav-btn").forEach((btn) =>
     btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
@@ -419,12 +480,12 @@
     try {
       const res = await fetch("/api/health");
       const data = await res.json();
-      dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+      dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]";
       label.textContent = "Backend connected";
       label.className = "text-sm font-medium text-emerald-300";
       session.textContent = `Browser: ${data.browser} · session ${data.session}`;
     } catch {
-      dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+      dot.className = "w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.8)]";
       label.textContent = "Backend offline";
       label.className = "text-sm font-medium text-red-400";
       session.textContent = "Start it: python backend/main.py";
@@ -452,11 +513,11 @@
     const bubble = document.createElement("div");
     bubble.className =
       (role === "user"
-        ? "bg-indigo-600/90 text-white rounded-2xl rounded-br-md"
+        ? "bg-gradient-to-br from-violet-600/50 to-fuchsia-600/40 border border-violet-300/20 text-white rounded-2xl rounded-br-md shadow-lg shadow-violet-900/30"
         : isError
-          ? "bg-red-950/60 border border-red-800/60 text-red-200 rounded-2xl rounded-bl-md"
-          : "bg-slate-800 text-slate-100 rounded-2xl rounded-bl-md")
-      + " max-w-[85%] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap fade-in";
+          ? "bg-red-500/10 border border-red-400/30 text-red-200 rounded-2xl rounded-bl-md"
+          : "bg-white/[0.06] border border-white/10 text-white/90 rounded-2xl rounded-bl-md")
+      + " max-w-[85%] px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap fade-in backdrop-blur-xl";
     bubble.textContent = text;
     wrap.appendChild(bubble);
     return wrap;
@@ -469,15 +530,15 @@
       const empty = document.createElement("div");
       empty.className = "py-16 text-center";
       empty.innerHTML = `
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-800/80 grid place-items-center mb-4">
-          <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-white/[0.06] border border-white/10 backdrop-blur-xl grid place-items-center mb-4 shadow-[0_0_30px_rgba(139,92,246,0.25)]">
+          <svg class="w-6 h-6 text-violet-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
         </div>
-        <p class="text-slate-400 text-sm mb-4">Ask Gemini anything — replies come straight from the real web UI.</p>
+        <p class="text-white/50 text-sm mb-4">Ask Gemini anything — replies come straight from the real web UI.</p>
         <div class="flex flex-wrap justify-center gap-2"></div>`;
       const chips = empty.querySelector("div.flex");
       SUGGESTIONS.forEach((prompt) => {
         const chip = document.createElement("button");
-        chip.className = "rounded-full border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-xs text-slate-300 hover:border-indigo-500 hover:text-white transition";
+        chip.className = "glass-chip";
         chip.textContent = prompt;
         chip.addEventListener("click", () => { $("#chatInput").value = prompt; sendMessage(); });
         chips.appendChild(chip);
