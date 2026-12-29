@@ -214,3 +214,17 @@ if __name__ == "__main__":
         main()
     except KeyboardInterrupt:
         print("\nLogin setup cancelled.")
+    except Exception:
+        # NEVER let the console window vanish silently — show the full error
+        # and keep the window open until the user has read it.
+        import traceback
+
+        print("\n" + "=" * 68)
+        print("UNEXPECTED ERROR — screenshot this window and send it to the developer:")
+        print("=" * 68)
+        traceback.print_exc()
+    finally:
+        try:
+            input("\n>> Press ENTER to close this window: ")
+        except (EOFError, KeyboardInterrupt):
+            pass
