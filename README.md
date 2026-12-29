@@ -13,6 +13,22 @@ It drives the *original* web interfaces of **Google Gemini**, **Google AI Studio
 | ⬇️ **Suno Song Downloader** | Embedded MP3/MP4/Lyrics downloader (with human-verification slider) in the Music tab | frontend |
 | 🩺 **Live status** | Sidebar connection indicator polling the backend | `GET /api/health` |
 
+## 📦 Delivering to another PC (client handover)
+
+This is a local program — each PC that runs it does its own one-time setup + its own
+login. Double-click helpers are included so nobody needs to type commands:
+
+| File | Who runs it | What it does |
+|---|---|---|
+| `setup.bat` | once | Installs everything (venv, packages, Chromium) automatically |
+| `login.bat` | once | Opens the visible browser for the one-time login |
+| `run.bat` | daily | Starts the server and opens http://localhost:8000 |
+| `make_zip.bat` | developer | Builds `Nexus-AI-Studio-client.zip` excluding your session/outputs |
+
+**Never send** `backend/browser_session/` (contains your own login cookies), `.venv/`
+or `outputs/` to anyone — `make_zip.bat` already excludes them. Bengali handover guide
+for the end user: [`CLIENT-GUIDE-BANGLA.md`](CLIENT-GUIDE-BANGLA.md).
+
 ## 🧱 Project structure
 
 ```text
